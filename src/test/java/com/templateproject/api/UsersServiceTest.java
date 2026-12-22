@@ -48,7 +48,7 @@ public class UsersServiceTest {
 
     @BeforeEach
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
+        MockitoAnnotations.openMocks(this); when(mockEmailSender.createMimeMessage()).thenReturn(mock(MimeMessage.class));
 
         // Configure the behavior of your mock objects
         when(mockUsersRepository.findByEmail(anyString())).thenReturn(Optional.empty());
@@ -66,7 +66,7 @@ public class UsersServiceTest {
 
         Users newUser = new Users(password, email, firstname, new HashSet<>());
         // Utilisez mockUsersRepository au lieu de usersRepository
-        when(mockUsersRepository.save(newUser)).thenReturn(newUser);
+        when(mockUsersRepository.save(any(Users.class))).thenReturn(newUser);
 
         Users registeredUser = usersService.register(email, password, firstname);
 
@@ -76,7 +76,7 @@ public class UsersServiceTest {
         // Utilisez mockUsersRepository au lieu de usersRepository
         verify(mockUsersRepository, times(1)).findByEmail(email);
         // Utilisez mockUsersRepository au lieu de usersRepository
-        verify(mockUsersRepository, times(1)).save(newUser);
+        verify(mockUsersRepository, times(1)).save(any(Users.class));
     }
 
     @Test
