@@ -118,3 +118,13 @@ variables sans aucune valeur.
 ## Licence
 
 Tous droits réservés — Arturo Pimentel Rojas. Voir `LICENSE`.
+
+
+## Finition sécurité / CI
+
+- Écritures (POST/PUT/PATCH/DELETE) authentifiées par JWT ; seuls `POST /auth/**` et les GET publics recettes/ingrédients/catégories/allergènes sont ouverts. Swagger n'est plus public.
+- CORS : origines via `CORS_ALLOWED_ORIGINS` (défaut localhost:5173,3000), sans credentials.
+- Faker retiré (code + dépendance) ; le générateur de seed n'est pas un bean Spring et ne tourne jamais au démarrage.
+- CI GitHub Actions (`.github/workflows/build.yml`) : Postgres éphémère + `mvn -B verify`, secrets de test uniquement.
+- Flyway : dépendance présente mais **aucune migration V1** dans le dépôt et `spring.flyway.enabled=false` par défaut, `ddl-auto=none` : il faut générer `db/migration/V1__init.sql` depuis les entités (ou un schéma de référence) avant tout déploiement, puis activer `FLYWAY_ENABLED=true`. En CI, schéma créé par Hibernate (`create-drop`) pour tester.
+- Aucune API déployée, aucun compte créé, front non branché en production.
