@@ -16,7 +16,7 @@ réinitialisation de mot de passe par e-mail).
 - PostgreSQL (pilote JDBC, versions gérées par le parent Spring Boot)
 - JWT HS256 via Spring Security OAuth2 Resource Server (Nimbus)
 - springdoc-openapi 2.1.0 (Swagger UI sur `/swagger-ui/**`, spec `/v3/**`)
-- Flyway présent mais **désactivé par défaut** (voir Limites connues)
+- Flyway **activé par défaut** : schéma versionné dans `src/main/resources/db/migration` (`V1__init.sql`, sans données), Hibernate en `ddl-auto=validate`
 - Package historique `com.templateproject.api` conservé tel quel
 
 Nettoyage du `pom.xml` : retrait de springfox 3.0.0 (incompatible Spring
@@ -29,8 +29,8 @@ générateur de seed désactivé (voir Limites connues).
 
 ## Lancement
 
-Prérequis : JDK 17, Maven, une base PostgreSQL accessible avec le schéma
-déjà créé (aucun SQL n'est fourni dans cet export, voir Limites connues).
+Prérequis : JDK 17, Maven, une base PostgreSQL accessible (vide ou déjà
+migrée par Flyway ; le schéma est créé par `db/migration` au démarrage).
 
 ```bash
 cp .env.example .env   # remplir les valeurs, ne jamais committer .env
@@ -64,7 +64,7 @@ variables d'environnement. Manifests Kubernetes assainis dans `k8s/`
 | `PORT` | Port HTTP (défaut 3000) |
 | `CORS_ALLOWED_ORIGINS` | Origines CORS, séparées par des virgules (défaut `http://localhost:4200`) |
 | `FRONTEND_BASE_URL` | Base des liens e-mail, ex. reset password (défaut `http://localhost:4200`) |
-| `FLYWAY_ENABLED` | `false` par défaut, voir Limites connues |
+| `FLYWAY_ENABLED` | `true` par défaut ; `false` uniquement pour un diagnostic ponctuel |
 | `JPA_SHOW_SQL`, `LOG_LEVEL` | Réglages de log optionnels |
 
 `src/main/resources/application.properties` ne contient que des
@@ -93,11 +93,11 @@ variables sans aucune valeur.
 
 ## Limites connues / à corriger avant exposition publique
 
-- **Flyway à corriger** : les migrations historiques (plusieurs variantes
-  SQL contradictoires, dont des données utilisateurs réelles) n'ont pas
-  été reprises. Il faut écrire un jeu de migrations propre et revu sous
-  `src/main/resources/db/migration/`, puis passer `FLYWAY_ENABLED=true`.
-  En l'état, `ddl-auto=none` : le schéma doit exister avant démarrage.
+- **Base existante** : les migrations historiques (données utilisateurs
+  réelles) n'ont pas été reprises. `V1__init.sql` (sans données, générée
+  depuis les entités JPA) est appliquée par Flyway, activé par défaut,
+  et Hibernate valide (`ddl-auto=validate`). Une base préexistante non vide
+  sans historique Flyway doit être revue puis baselinée explicitement.
 - **Security `permitAll` à durcir** : `SecurityConfiguration` autorise
   publiquement de larges pans de l'API (`/users/**`, `POST /recipes/**`,
   `/ingredients-recipe`, `/recipesallergens`, `/recipesdiets`, Swagger),
