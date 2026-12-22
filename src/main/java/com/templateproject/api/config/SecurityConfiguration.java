@@ -33,19 +33,17 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
-    @Value("${your.jwt.secret}")
-    private String jwtSecret;
-
-    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
-    private String allowedOrigins;
+    @Value("${your.jwt.secret}") private String jwtSecret;
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}") private String allowedOrigins;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/recipes/**", "/ingredients/**", "/recipeAllergens/**", "/steps/**", "/ingredients-recipe/**", "/categories/**", "/allergens/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/**", "/users/create").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/auth/reset-password").permitAll()
+                .requestMatchers(HttpMethod.GET, "/health", "/recipes/**", "/ingredients/**", "/recipeAllergens/**", "/steps/**", "/ingredients-recipe/**", "/categories/**", "/allergens/**", "/countries/**", "/diets/**").permitAll()
                 .anyRequest().authenticated())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .httpBasic(AbstractHttpConfigurer::disable)
