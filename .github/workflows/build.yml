@@ -25,8 +25,10 @@ jobs:
       MAIL_PORT: '2525'
       MAIL_USERNAME: ci@example.local
       MAIL_PASSWORD: ci-test-only
-      SPRING_FLYWAY_ENABLED: 'false'
-      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      # Exercise the real schema path on the empty Postgres service:
+      # Flyway applies db/migration, then Hibernate validates the entities.
+      SPRING_FLYWAY_ENABLED: 'true'
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       CHEFCOMPASS_SEED_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4
