@@ -4,7 +4,7 @@ API REST de ChefCompass : recettes, ingrédients, allergènes, régimes,
 favoris, avis et comptes utilisateurs (inscription, connexion JWT,
 réinitialisation de mot de passe par e-mail).
 
-Site déployé : https://chef-compass-lille.web.app/
+Site déployé sur Firebase : https://chef-compass-lille.web.app/ · API Render en ligne · code back-end Spring Boot en dépôt séparé.
 
 > Export propre réalisé localement à partir de l'ancien dépôt privé.
 > Aucun secret, aucun dump de base et aucun compte réel ne sont inclus.
@@ -128,5 +128,5 @@ Tous droits réservés — Arturo Pimentel Rojas. Voir `LICENSE`.
 - CORS : origines via `CORS_ALLOWED_ORIGINS` (défaut localhost:5173,3000), sans credentials.
 - Faker retiré (code + dépendance) ; le générateur de seed n'est pas un bean Spring et ne tourne jamais au démarrage.
 - CI GitHub Actions (`.github/workflows/build.yml`) : Postgres éphémère + `mvn -B verify`, secrets de test uniquement.
-- Flyway : dépendance présente mais **aucune migration V1** dans le dépôt et `spring.flyway.enabled=false` par défaut, `ddl-auto=none` : il faut générer `db/migration/V1__init.sql` depuis les entités (ou un schéma de référence) avant tout déploiement, puis activer `FLYWAY_ENABLED=true`. En CI, schéma créé par Hibernate (`create-drop`) pour tester.
-- Aucune API déployée, aucun compte créé, front non branché en production.
+- Flyway : dépendance présente mais **aucune migration V1** dans le dépôt et `spring.flyway.enabled=false` par défaut, `ddl-auto=none` : il faut générer `db/migration/V1__init.sql` depuis les entités (ou un schéma de référence) avant d'activer Flyway sur l'environnement en ligne, puis activer `FLYWAY_ENABLED=true`. En CI, schéma créé par Hibernate (`create-drop`) pour tester.
+- API Render en ligne ; site déployé sur Firebase ; code back-end Spring Boot en dépôt séparé ; branchement du front sur l'API écran par écran.
