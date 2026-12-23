@@ -4,6 +4,8 @@ API REST de ChefCompass : recettes, ingrédients, allergènes, régimes,
 favoris, avis et comptes utilisateurs (inscription, connexion JWT,
 réinitialisation de mot de passe par e-mail).
 
+Site déployé : https://chef-compass-lille.web.app/
+
 > Export propre réalisé localement à partir de l'ancien dépôt privé.
 > Aucun secret, aucun dump de base et aucun compte réel ne sont inclus.
 > Les anciennes credentials de l'ancien dépôt doivent être considérées
