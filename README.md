@@ -4,7 +4,7 @@ API REST de ChefCompass : recettes, ingrédients, allergènes, régimes,
 favoris, avis et comptes utilisateurs (inscription, connexion JWT,
 réinitialisation de mot de passe par e-mail).
 
-Site déployé sur Firebase : https://chef-compass-lille.web.app/ · API Render en ligne · code back-end Spring Boot en dépôt séparé.
+Site déployé sur Firebase : https://chef-compass.fr/ · API Render en ligne · code back-end Spring Boot en dépôt séparé.
 
 > Export propre réalisé localement à partir de l'ancien dépôt privé.
 > Aucun secret, aucun dump de base et aucun compte réel ne sont inclus.
