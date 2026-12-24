@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@RestController
+// Legacy desactive (mappings dupliques avec Member/Auth): @RestController
 public class UsersController {
 
     private final UsersService usersService;

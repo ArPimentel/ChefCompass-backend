@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@RestController
+// Legacy desactive (mappings dupliques avec Member/Auth): @RestController
 @RequestMapping("/recipes")
 public class RecipeController {
 
