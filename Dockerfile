@@ -14,5 +14,7 @@ RUN useradd --system --no-create-home appuser
 COPY --from=builder /app/target/*.jar ./app.jar
 USER appuser
 ENV PORT=3000
+# Heap plafonné pour Render Free (512 Mo).
+ENV JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC"
 EXPOSE 3000
 ENTRYPOINT ["java", "-jar", "app.jar"]

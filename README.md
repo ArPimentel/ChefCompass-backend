@@ -1,132 +1,208 @@
-# ChefCompass — Backend
+# Chefs' Compass — Backend Spring Boot
 
-API REST de ChefCompass : recettes, ingrédients, allergènes, régimes,
-favoris, avis et comptes utilisateurs (inscription, connexion JWT,
-réinitialisation de mot de passe par e-mail).
+API REST de Chefs' Compass en Java 17 / Spring Boot 3.1.1 :
+mêmes chemins et mêmes réponses JSON que le backend Node, tables
+`cc_*` JSONB lues telles quelles, sessions opaques révocables,
+mots de passe BCrypt (scrypt Node accepté puis re-hashé).
 
-Site déployé sur Firebase : https://chef-compass.fr/ · API Render en ligne · code back-end Spring Boot en dépôt séparé.
+> État au 24 décembre 2026 — **Lot 7 de la migration (préparation bascule, rien déployé)**.
+> Le site en ligne tourne encore sur le backend Node.js.
+> Ce projet Spring Boot est la base complète reprise pour la migration,
+> il n'est **pas encore déployé** et ne remplace rien pour l'instant.
+> Plan complet : `plan-migration-spring-boot-chefs-compass.md`.
+> Checklist bascule, mesures et décisions restantes : `BASCULE.md`.
+>
+> Lot 7 fait (préparation seulement) : anciens endpoints JPA/JWT/SMTP
+> supprimés (82 → 37 fichiers Java, jar 50 → 25 Mo), traduction de
+> recette portée (`POST /recipes/{id}/translate|/translate/report`),
+> CORS `PATCH` + `X-Admin-Token` corrigé, comparaison locale
+> Node/Spring identique sur lecture publique, `/auth/config` et
+> erreurs 401, démarrage local sans base 12,5–13,6 s et 221–224 Mo
+> RSS en heap 320 Mo (machine bridée, pas Render). Aucun service
+> Render créé, aucune bascule, Node reste en production.
+>
+> Lot 1 fait : `GET /health`, `/site-content`, `/recipes`,
+> `/community/profiles` et référentiels (`/categories`, `/countries`,
+> `/diets`, `/allergens`) lisent les tables `cc_*` JSONB de Neon,
+> sans migration de données. Base absente = recettes de référence
+> en mémoire, comme Node.
+>
+> Lot 6 fait : design e-mails complet Chefs' Compass FR/EN/ES porté de
+> Node (`EmailDesign` : modèle premium tableaux + styles inline, texte +
+> HTML, échappement systématique) pour vérification, bienvenue, reset,
+> mot de passe modifié, suppression de compte, annonce et modèles
+> éditables Admin (ban, profil, photo, e-mail type, suppression par
+> l'administration avec motif) ; e-mail admin français simple dans le
+> même design (suppression niveau 2 avec motif et lien 1 h, nouveau
+> membre, photos à vérifier, signalements) ; sanctions commentaire
+> (avertissement, silence 24 h, suspension 7 jours) par modèles par
+> défaut rendus en design ; retour après fin de suspension :
+> réactivation automatique + notification `profile-unbanned` + e-mail
+> `unbanned` une seule fois ; alerte nouvel appareil à la connexion
+> (empreinte stable hashée, une seule fois par appareil, jamais à
+> l'amorçage, détails appareil/navigateur/lieu approximatif/date,
+> jamais d'IP, échec d'envoi jamais bloquant). Envoi Resend HTTPS
+> texte + HTML. Aucun envoi réel en test.
+>
+> Lot 5 fait : Admin complet compatible Angular/Node (membres, création,
+> profil test réservé aux e-mails de test, rôles, ban/déban avec motif et
+> durée, pause/reprise, photo et profil en suppression niveau 2, édition
+> commentaire/étoiles), message admin direct, annonce aux profils complets,
+> e-mail type vide aux membres approuvés, recettes en lot avec
+> aperçu/annuler côté front/appliquer transactionnel + export/import JSON,
+> contenu du site et modèles e-mails éditables avec envoi test, file de
+> modération profils/contenu/images (modérateur limité à la file),
+> historique permanent des suppressions et confirmation niveau 2
+> (lien 1 h usage unique, mot de passe admin + `SUPPRIMER`, motif et
+> e-mail à la personne). Rôles vérifiés côté serveur ; `ADMIN_TOKEN`
+> optionnel comme Node, session admin réelle exigée pour les envois et
+> les contenus. >
+> Lot 4 fait : amis et demandes de connexion, conversations et
+> messages complets (réponse citée, réactions, épingler, masquer,
+> transférer, traduire si provider configuré sinon 501 honnête,
+> signaler, partage de recette unitaire/en lot avec presets FR/EN/ES,
+> préférences épingler/sourdine/supprimer pour soi, lu/non-lu),
+> fil direct admin invisible non répondable par défaut + mode
+> répondable, notification admin seule sans fil, notifications
+> (catégories, sourdine, son/volume/vibration, lu/tout lu),
+> présence heartbeat/offline et appareils connectés regroupés
+> (détection Xiaomi sur preuve, lieu approximatif en-têtes ou
+> service gratuit, révocation par groupe et des autres appareils).
+> Mêmes chemins et réponses JSON que Node, tables `cc_*` JSONB.
+>
+> Lot 3 fait : profil (bio ≥ 30 + spécialité, photo en modération),
+> pause/reprise avec déconnexion complète, présence heartbeat/offline,
+> blocages, recettes membre créer/modifier (validation serveur complète,
+> photo en modération, jamais publiée automatiquement sans provider IA),
+> favoris, commentaires/avis avec filtre langage grossier FR/EN/ES et
+> sanctions progressives, signalements, suppression de compte
+> (recettes supprimées ou anonymisées), demande de suppression
+> niveau 2 par e-mail admin, changement de mot de passe depuis le profil.
+> Mêmes chemins et mêmes réponses JSON que Node, tables `cc_*` JSONB.
+>
+> Lot 2 fait : inscription avec vérification e-mail obligatoire
+> (Resend, refus honnête sans clé), renvoi avec cooldown 60 s,
+> connexion (ancien scrypt Node vérifié puis re-hash BCrypt),
+> sessions opaques révocables 90 jours / 10 max compatibles Angular,
+> logout, liste/révocation des sessions, mot de passe oublié/reset,
+> Google et reCAPTCHA si configurés, rate-limit 20/10 min,
+> rôles admin/modérateur vérifiés côté serveur sur `/admin/**`,
+> ban (avec fin automatique) et pause respectés. Mêmes chemins et
+> mêmes réponses JSON que Node. 
+## Lancer en local
 
-> Export propre réalisé localement à partir de l'ancien dépôt privé.
-> Aucun secret, aucun dump de base et aucun compte réel ne sont inclus.
-> Les anciennes credentials de l'ancien dépôt doivent être considérées
-> comme compromises et rotatées (clé de compte de service cloud, mots de
-> passe base/e-mail, secret JWT) avant toute mise en production.
-
-## Stack
-
-- Java 17, Spring Boot 3.1.1 (Web, Data JPA, Security, Validation, Mail)
-- PostgreSQL (pilote JDBC, versions gérées par le parent Spring Boot)
-- JWT HS256 via Spring Security OAuth2 Resource Server (Nimbus)
-- springdoc-openapi 2.1.0 (Swagger UI sur `/swagger-ui/**`, spec `/v3/**`)
-- Flyway **activé par défaut** : schéma versionné dans `src/main/resources/db/migration` (`V1__init.sql`, sans données), Hibernate en `ddl-auto=validate`
-- Package historique `com.templateproject.api` conservé tel quel
-
-Nettoyage du `pom.xml` : retrait de springfox 3.0.0 (incompatible Spring
-Boot 3), de jjwt 0.11.2 (redondant avec Nimbus, inutilisé dans le code),
-de `javax.mail`, `jaxb-api`, du connecteur Cloud SQL, des versions
-épinglées incohérentes (JUnit 5.8, Mockito 4, spring-boot-test 2.5.4,
-spring-security 6.1.1 en dur) et des exclusions contradictoires sur
-`spring-boot-starter-data-jpa`. javafaker est conservé uniquement pour le
-générateur de seed désactivé (voir Limites connues).
-
-## Lancement
-
-Prérequis : JDK 17, Maven, une base PostgreSQL accessible (vide ou déjà
-migrée par Flyway ; le schéma est créé par `db/migration` au démarrage).
+Prérequis : JDK 17, Maven, PostgreSQL avec le schéma déjà créé.
 
 ```bash
-cp .env.example .env   # remplir les valeurs, ne jamais committer .env
+cp .env.example .env        # remplir les valeurs, ne jamais committer .env
 export $(grep -v '^#' .env | xargs)
 mvn spring-boot:run
 ```
 
 L'API écoute sur le port **3000** par défaut (`PORT` pour changer).
-Contrôle rapide : `GET http://localhost:3000/health`.
+Contrôle rapide : `GET http://localhost:3000/health`
+→ `{"ok":true,"status":"ok","recipes":50,...}` (même forme que Node)
 
-Docker :
+Compiler sans lancer :
 
 ```bash
-docker build -t chefcompass-backend .
-docker run --env-file .env -p 3000:3000 chefcompass-backend
+mvn -DskipTests package
 ```
 
-L'image ne contient aucun secret : toute la configuration passe par les
-variables d'environnement. Manifests Kubernetes assainis dans `k8s/`
-(secrets à créer hors dépôt, voir `k8s/README.md`).
+Docker (même image que pour Render) :
 
-## Variables d'environnement requises
+```bash
+docker build -t chefs-compass-backend .
+docker run --env-file .env -p 3000:3000 chefs-compass-backend
+```
+
+L'image ne contient aucun secret : tout passe par les variables
+d'environnement. Le heap Java est plafonné à 320 Mo pour Render Free.
+
+## Variables d'environnement
 
 | Variable | Rôle |
 |---|---|
-| `DB_URL` | URL JDBC, ex. `jdbc:postgresql://localhost:5432/chefcompass` |
+| `DB_URL` | URL JDBC PostgreSQL, ex. `jdbc:postgresql://localhost:5432/chefcompass` |
 | `DB_USERNAME` / `DB_PASSWORD` | Identifiants PostgreSQL |
-| `JWT_SECRET` | Secret de signature JWT HS256 (long et aléatoire, obligatoire) |
-| `MAIL_HOST` / `MAIL_PORT` | Serveur SMTP (défauts non secrets : `smtp.example.com`, `587`) |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | Identifiants SMTP |
+| `DB_POOL_SIZE` | Taille du pool de connexions (défaut 5) |
+| `ADMIN_EMAIL` | E-mail promu admin après vérification e-mail |
+| `ADMIN_TOKEN` | Jeton technique Admin optionnel, comme Node, jamais affiché |
+| `RESEND_API_KEY` / `MAIL_FROM` | Envoi e-mails auth via Resend HTTPS |
+| `GOOGLE_CLIENT_ID` | Connexion Google si configurée |
+| `RECAPTCHA_SECRET` / `RECAPTCHA_SITE_KEY` | reCAPTCHA inscription si configuré |
+| `IMAGE_MODERATION_URL` / `IMAGE_MODERATION_API_KEY` | Reconnaissance IA photo si configurée, sinon modération manuelle |
+| `IMAGE_MODERATION_THRESHOLD` | Seuil IA photo, défaut 0.7 |
+| `MODERATION_WEBHOOK_URL` | Webhook notification admin si configuré |
+| `TRANSLATION_URL` / `TRANSLATION_API_KEY` | Traduction messages si provider configuré, sinon 501 |
+| `IP_GEO_URL` | Lieu approximatif appareils, `{ip}` dans l'URL, `off` pour désactiver |
+| `ADMIN_NOTIFICATION_EMAIL` | Boîte des alertes modération, repli `ADMIN_EMAIL` |
 | `PORT` | Port HTTP (défaut 3000) |
-| `CORS_ALLOWED_ORIGINS` | Origines CORS, séparées par des virgules (défaut `http://localhost:4200`) |
-| `FRONTEND_BASE_URL` | Base des liens e-mail, ex. reset password (défaut `http://localhost:4200`) |
-| `FLYWAY_ENABLED` | `true` par défaut ; `false` uniquement pour un diagnostic ponctuel |
-| `JPA_SHOW_SQL`, `LOG_LEVEL` | Réglages de log optionnels |
+| `LOG_LEVEL` | Logs, optionnel |
+| `CORS_ALLOWED_ORIGINS` | Origines autorisées, séparées par des virgules |
+| `FRONTEND_BASE_URL` | Base des liens e-mail |
 
-`src/main/resources/application.properties` ne contient que des
-`${VAR}` avec des défauts non secrets ; `.env.example` liste les
-variables sans aucune valeur.
+`.env.example` liste les variables sans aucune vraie valeur.
+`application.properties` ne contient que des `${VAR}`.
 
-## Endpoints (15 controllers)
+## Endpoints actuels
 
-| Controller | Endpoints |
-|---|---|
-| Allergen | `GET /allergens` |
-| Category | `GET /categories` |
-| Country | `GET /countries` |
-| Diet | `GET /diets` |
-| Ingredient | `GET /ingredients` |
-| Recipe | `GET /recipes`, `GET /recipes/{recipeSlug}`, `GET /recipes/Slug`, `GET /recipes/country`, `GET /recipes/category`, `GET /recipes/ingredients`, `GET /recipes/Diet`, `GET /recipes/Allergen`, `GET /recipes/search`, `POST /recipes`, `DELETE /recipes/{recipeId}`, `DELETE /recipes/additional/{recipeId}` |
-| CreateRecipe | `GET /createRecipe/isCreated`, `POST /createRecipe/create` |
-| Favorite | `POST /favorite/create`, `GET /favorite/check`, `DELETE /favorite/delete` |
-| IngredientsRecipe | `POST /ingredients-recipe` |
-| RecipesAllergens | `POST /recipesallergens` |
-| RecipesDiets | `POST /recipesdiets` |
-| Review | `POST /reviews` |
-| Step | `POST /steps` |
-| Users | `GET /users`, `GET /users/{id}`, `POST /users/create`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/check-email`, `PUT /auth/reset-password` |
-| Health | `GET /health` |
+Auth `GET /auth/config`, `POST /auth/register|verify-email|
+resend-verification|forgot-password|reset-password|login|google|logout|
+request-password-change`, `GET /auth/session|sessions`,
+`DELETE /auth/sessions/{id}`.
+Compte `GET|PUT|DELETE /profile`, `POST /profile/pause|resume|presence`,
+`GET /profile/blocks`, `POST /users/{id}/block|unblock`,
+`DELETE /account`, présence `POST /presence/heartbeat|offline`,
+`GET /presence`.
+Recettes `GET /recipes` (viewer-aware), `GET /recipes/mine`,
+`POST /recipes`, `PUT|DELETE /recipes/{id}` (suppression = demande
+niveau 2, rien supprimé sans confirmation admin),
+`POST /moderation/image`, favoris `GET|POST /favorites`,
+`DELETE /favorites/{id}`.
+Commentaires `GET|POST /recipes/{id}/comments|reviews`,
+`POST /comments|reviews/{id}/report`, `DELETE /comments|reviews/{id}`
+(demande niveau 2), `POST /deletions/request`.
+Social `GET /conversations`, `POST /conversations/requests|share-recipe`,
+`POST /conversations/{id}/approve|reject|read|preferences`,
+`PATCH /conversations/{id}/replyable`, `DELETE /conversations/{id}`,
+`GET|POST /conversations/{id}/messages`, `GET /friends`,
+`DELETE /friends/{id}`, `POST /messages/{id}/reaction|pin|hide|forward|translate|report`,
+`DELETE /messages/{id}` (direct seulement pour le propre message admin,
+sinon demande niveau 2), notifications `GET /notifications`,
+`POST /notifications/preferences|read-all`, `POST /notifications/{id}/read`,
+appareils `GET /auth/sessions`, `DELETE /auth/sessions/{id}`,
+`POST /auth/sessions/revoke-others`.
+Public `GET /health`, `/site-content`, `/community/profiles`,
+référentiels `GET /allergens|/categories|/countries|/diets`,
+traduction `POST /recipes/{id}/translate|/translate/report`.
+Admin `GET|POST /admin/users`, `POST /admin/test-profile`,
+`PATCH /admin/users/{id}/role`, `POST /admin/users/{id}/ban|unban|pause|resume|message`,
+`DELETE /admin/users/{id}` et `/admin/users/{id}/photo` (demandes niveau 2),
+`POST /admin/announcement|blank-email`,
+`POST /admin/recipes/bulk-preview|bulk-apply|export|import-preview|import-apply`,
+`PATCH /admin/reviews|comments/{id}`, `GET|PUT|DELETE /admin/site-content`,
+`GET|PUT|DELETE /admin/email-templates`, `POST /admin/email-templates/test`,
+`GET /admin/moderation/queue`,
+`POST /admin/moderation/profiles|content|images/{id}/approve|reject`,
+`GET /admin/deletion-history`, confirmation `GET|POST /deletions/confirm`.
 
-## Limites connues / à corriger avant exposition publique
+## Limites connues
 
-- **Base existante** : les migrations historiques (données utilisateurs
-  réelles) n'ont pas été reprises. `V1__init.sql` (sans données, générée
-  depuis les entités JPA) est appliquée par Flyway, activé par défaut,
-  et Hibernate valide (`ddl-auto=validate`). Une base préexistante non vide
-  sans historique Flyway doit être revue puis baselinée explicitement.
-- **Security `permitAll` à durcir** : `SecurityConfiguration` autorise
-  publiquement de larges pans de l'API (`/users/**`, `POST /recipes/**`,
-  `/ingredients-recipe`, `/recipesallergens`, `/recipesdiets`, Swagger),
-  avec des règles dupliquées et contradictoires. À restreindre avant
-  toute exposition.
-- **Générateur Faker à désactiver** : `UserGeneratorRepository` génère
-  des utilisateurs de seed. Il n'est volontairement pas enregistré comme
-  bean Spring (aucune annotation de stéréotype) et exige
-  `SEED_USER_PASSWORD` dans l'environnement ; ne pas l'activer en
-  production, et envisager de le supprimer avec javafaker.
-- **Tests non vérifiés** : `ApiApplicationTests` (`@SpringBootTest`)
-  exige une base et les variables d'environnement ; `UsersServiceTest`
-  est un test unitaire Mockito migré en JUnit 5 mais non exécuté ici ;
-  `StarttlsTest` est ignoré sans `MAIL_USERNAME`/`MAIL_PASSWORD`.
-- Compilation non vérifiée dans l'environnement d'export (ni JDK ni
-  Maven disponibles) : lancer `mvn -DskipTests package` avant tout usage.
+- **Pas encore testé contre une copie Neon ni sur Render** :
+  comparaison Node/Spring faite en local sans base seulement.
+  Service Render Free de test et copie de base avant toute bascule,
+  voir `BASCULE.md`.
+- **Traduction** : recettes et messages codés, provider gratuit non
+  branché, 501 honnête sans `TRANSLATION_URL`, comme Node.
+- **Tests** : 45 tests sans base (lanceur réflexion, Surefire JUnit
+  absent du dépôt Maven hors ligne local). `ApiApplicationTests`
+  exige une base et les variables d'environnement. À relancer avec
+  `mvn test` quand le réseau Maven est disponible.
+- **Retour arrière mots de passe** : un compte connecté sous Spring
+  passe en BCrypt, illisible par Node en cas de retour arrière
+  (réinitialisation nécessaire). Sessions compatibles des deux côtés.
 
 ## Licence
 
 Tous droits réservés — Arturo Pimentel Rojas. Voir `LICENSE`.
-
-
-## Finition sécurité / CI
-
-- Écritures (POST/PUT/PATCH/DELETE) authentifiées par JWT ; seuls `POST /auth/**` et les GET publics recettes/ingrédients/catégories/allergènes sont ouverts. Swagger n'est plus public.
-- CORS : origines via `CORS_ALLOWED_ORIGINS` (défaut localhost:5173,3000), sans credentials.
-- Faker retiré (code + dépendance) ; le générateur de seed n'est pas un bean Spring et ne tourne jamais au démarrage.
-- CI GitHub Actions (`.github/workflows/build.yml`) : Postgres éphémère + `mvn -B verify`, secrets de test uniquement.
-- Flyway : dépendance présente mais **aucune migration V1** dans le dépôt et `spring.flyway.enabled=false` par défaut, `ddl-auto=none` : il faut générer `db/migration/V1__init.sql` depuis les entités (ou un schéma de référence) avant d'activer Flyway sur l'environnement en ligne, puis activer `FLYWAY_ENABLED=true`. En CI, schéma créé par Hibernate (`create-drop`) pour tester.
-- API Render en ligne ; site déployé sur Firebase ; code back-end Spring Boot en dépôt séparé ; branchement du front sur l'API écran par écran.

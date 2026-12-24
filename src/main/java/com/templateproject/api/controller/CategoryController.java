@@ -1,25 +1,24 @@
 package com.templateproject.api.controller;
 
-import com.templateproject.api.entity.Category;
-import com.templateproject.api.repository.CategoryRepository;
+import com.templateproject.api.service.PublicDataService;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+// Catégories présents dans les recettes publiques (lecture JSONB, lot 1).
 @RestController
 @RequestMapping("/categories")
 public class CategoryController {
 
-    final private CategoryRepository categoryRepository;
+    private final PublicDataService publicData;
 
-    public CategoryController(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
+    public CategoryController(PublicDataService publicData) {
+        this.publicData = publicData;
     }
 
     @GetMapping
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
+    public List<String> getAll() {
+        return publicData.referenceValues("recipe_type");
     }
-
 }

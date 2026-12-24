@@ -1,27 +1,24 @@
 package com.templateproject.api.controller;
 
-
-import com.templateproject.api.entity.Diet;
-import com.templateproject.api.repository.DietRepository;
+import com.templateproject.api.service.PublicDataService;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+// Régimes présents dans les recettes publiques (lecture JSONB, lot 1).
 @RestController
 @RequestMapping("/diets")
 public class DietController {
 
-    final private DietRepository dietRepository;
+    private final PublicDataService publicData;
 
-    public DietController(DietRepository dietRepository) {
-        this.dietRepository = dietRepository;
+    public DietController(PublicDataService publicData) {
+        this.publicData = publicData;
     }
 
     @GetMapping
-    public List<Diet> getAllDiets() {
-        return dietRepository.findAll();
+    public List<String> getAll() {
+        return publicData.referenceValues("diet");
     }
-
-
 }

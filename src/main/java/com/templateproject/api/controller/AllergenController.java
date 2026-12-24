@@ -1,27 +1,24 @@
 package com.templateproject.api.controller;
 
-import com.templateproject.api.entity.Allergen;
-import com.templateproject.api.repository.AllergenRepository;
+import com.templateproject.api.service.PublicDataService;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
+// Allergènes présents dans les recettes publiques (lecture JSONB, lot 1).
 @RestController
 @RequestMapping("/allergens")
 public class AllergenController {
 
-    final private AllergenRepository allergenRepository;
+    private final PublicDataService publicData;
 
-    public AllergenController(AllergenRepository allergenRepository) {
-        this.allergenRepository = allergenRepository;
+    public AllergenController(PublicDataService publicData) {
+        this.publicData = publicData;
     }
 
     @GetMapping
-    public List<Allergen> getAllAllergens() {
-        return allergenRepository.findAll();
+    public List<String> getAll() {
+        return publicData.referenceValues("allergens");
     }
-
-
 }

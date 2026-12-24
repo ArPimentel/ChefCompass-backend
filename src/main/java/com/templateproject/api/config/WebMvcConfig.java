@@ -15,8 +15,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
         .allowedOrigins(allowedOrigins.split(","))
-        .allowedMethods("GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS")
-        .allowedHeaders("Content-Type", "Date", "Total-Count", "loginInfo", "Authorization")
+        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+        .allowedHeaders("Content-Type", "Authorization", "X-Admin-Token")
         .allowCredentials(true);
     }
 }
