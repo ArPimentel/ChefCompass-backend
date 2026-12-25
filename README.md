@@ -1,14 +1,14 @@
 # Chefs' Compass — Backend Spring Boot
 
-API REST de Chefs' Compass en Java 17 / Spring Boot 3.1.1 :
+Site en ligne : https://chef-compass.fr/ — API REST de Chefs' Compass en Java 17 / Spring Boot 3.1.1 :
 mêmes chemins et mêmes réponses JSON que le backend Node, tables
 `cc_*` JSONB lues telles quelles, sessions opaques révocables,
 mots de passe BCrypt (scrypt Node accepté puis re-hashé).
 
-> État au 24 décembre 2026 — **Lot 7 de la migration (préparation bascule, rien déployé)**.
+> État au 25 décembre 2026 — **Spring Boot de test en ligne sur Render, bascule pas encore faite**.
 > Le site en ligne tourne encore sur le backend Node.js.
 > Ce projet Spring Boot est la base complète reprise pour la migration,
-> il n'est **pas encore déployé** et ne remplace rien pour l'instant.
+> il tourne en **service de test gratuit sur Render** (health OK, 50 recettes) et ne remplace pas encore la production.
 > Plan complet : `plan-migration-spring-boot-chefs-compass.md`.
 > Checklist bascule, mesures et décisions restantes : `BASCULE.md`.
 >
@@ -18,8 +18,7 @@ mots de passe BCrypt (scrypt Node accepté puis re-hashé).
 > CORS `PATCH` + `X-Admin-Token` corrigé, comparaison locale
 > Node/Spring identique sur lecture publique, `/auth/config` et
 > erreurs 401, démarrage local sans base 12,5–13,6 s et 221–224 Mo
-> RSS en heap 320 Mo (machine bridée, pas Render). Aucun service
-> Render créé, aucune bascule, Node reste en production.
+> RSS en heap 320 Mo (machine bridée, pas Render). Service Render de test créé le 24 décembre 2026, aucune bascule, Node reste en production.
 >
 > Lot 1 fait : `GET /health`, `/site-content`, `/recipes`,
 > `/community/profiles` et référentiels (`/categories`, `/countries`,
