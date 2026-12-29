@@ -14,11 +14,11 @@ class EmailDesignTest {
 
     @Test
     void verificationFrancaisDesignComplet() {
-        EmailDesign.Email email = EmailDesign.build("verify", "fr", "Arturo",
+        EmailDesign.Email email = EmailDesign.build("verify", "fr", "Camille",
                 "https://chef-compass.fr/?lang=fr&verify-email-token=abc",
                 "https://chef-compass.fr", null, null, null, null);
         assertEquals("Bienvenue sur Chefs’ Compass — confirme ton e-mail", email.subject());
-        assertTrue(email.text().contains("Bonjour Arturo,"));
+        assertTrue(email.text().contains("Bonjour,"));
         assertTrue(email.text().contains("verify-email-token=abc"));
         assertTrue(email.html().contains("Chefs’ <span"));
         assertTrue(email.html().contains("Confirmer mon e-mail"));
@@ -56,7 +56,7 @@ class EmailDesignTest {
 
     @Test
     void nouvelAppareilDetailsSansIp() {
-        EmailDesign.Email email = EmailDesign.build("newDevice", "fr", "Arturo",
+        EmailDesign.Email email = EmailDesign.build("newDevice", "fr", "Camille",
                 "https://chef-compass.fr/mon-profil", "https://chef-compass.fr",
                 null, null,
                 List.<String[]>of(new String[]{"Appareil", "Xiaomi · Android"},

@@ -183,7 +183,7 @@ public final class EmailDesign {
         boolean hasLink = event.get("link") != null
                 && !text(event.get("link")).isBlank();
         return render("fr", copy, site, item[0], item[4], item[1], item[2],
-                "Bonjour Arturo,", item[3], List.of(), details, List.of(),
+                "Bonjour,", item[3], List.of(), details, List.of(),
                 hasLink ? "Confirmer la suppression" : "Ouvrir la page Admin",
                 hasLink ? text(event.get("link")) : site + "/admin?lang=fr",
                 "Ce qu’il faut faire", item[4]);

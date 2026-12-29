@@ -45,7 +45,7 @@ créé, aucun secret touché dans ce lot.
   config SMTP et config secrets morte, tests correspondants.
   82 → 37 fichiers Java main. Sauvegarde avant nettoyage :
   `backups/chefcompass-backend-avant-lot7-2026-12-24.tar.gz`
-  (dans `~/workspace/github/`, hors dépôt).
+  (sauvegarde hors dépôt).
 - Dépendances retirées : JPA/Hibernate, OAuth2/JWT, mail SMTP, Flyway.
   Ajoutée : `spring-boot-starter-jdbc` (JdbcTemplate sur `cc_*` JSONB).
 - Variables mortes retirées de `.env.example` et `application.properties` :
@@ -54,15 +54,15 @@ créé, aucun secret touché dans ce lot.
   HTTPS Resend, comme Node.
 - Dossier `k8s/` historique laissé en place, non utilisé par Render.
 
-## Checklist bascule (à faire seulement après feu vert d'Arturo)
+## Checklist bascule (à faire seulement après validation préalable)
 
-1. Décisions d'Arturo (voir plus bas) tranchées.
+1. Décisions restantes (voir plus bas) tranchées.
 2. Sauvegarde Neon (branche ou copie) avant tout test d'écriture.
    Jamais d'écriture de test sur la base de production.
 3. Créer le service Render Free de test Spring (Docker, ce dépôt),
    variables copiées depuis le service Node, `DB_URL` en format JDBC
    `jdbc:postgresql://…` (Node utilise `DATABASE_URL`, Spring non),
-   `DB_USERNAME`/`DB_PASSWORD` séparés. Aucun secret dans le chat.
+   `DB_USERNAME`/`DB_PASSWORD` séparés. Aucun secret dans le dépôt.
 4. Pointer le service de test sur la copie Neon, pas la production.
 5. Rejouer la comparaison Node/Spring sur la copie : lecture,
    inscription → e-mail → validation → connexion, recette ajoutée
@@ -70,7 +70,7 @@ créé, aucun secret touché dans ce lot.
    ban / suppression niveau 2 sur profil test uniquement.
 6. Mesurer sur Render : démarrage à froid, RAM, `/health`, réveil
    après sommeil. Si instable en 512 Mo : rester Node ou payer,
-   décision d'Arturo, aucun paiement sans feu vert.
+   décision préalable, aucun paiement sans validation.
 7. Bascule : changer `apiBaseUrl` du front vers l'URL Spring,
    déployer Firebase, vérifier parcours réels mobile et desktop
    (clair/sombre, 2560×1080, chat, Admin).
@@ -86,17 +86,17 @@ par Node (scrypt) : les comptes connectés pendant la fenêtre Spring
 devraient réinitialiser leur mot de passe si on revient à Node.
 Les sessions opaques, elles, sont compatibles dans les deux sens.
 
-## Décisions qui restent à Arturo
+## Décisions restantes
 
 1. **Réveil Render Free** : accepter ~1 min de réveil + démarrage JVM
    après 15 min sans trafic, ou rester Node en production et garder
-   Spring en portfolio, ou payer un service (feu vert prix requis).
+   Spring en portfolio, ou payer un service (validation du prix requise).
 2. **Sessions** : déjà compatibles (même format opaque), pas de
    reconnexion globale nécessaire. Reste le point mots de passe
    BCrypt ci-dessus en cas de retour arrière.
 3. **Schéma** : JSONB `cc_*` d'abord (fait, sûr) ou schéma relationnel
    propre ensuite pour le CV (travail et risque supplémentaires).
-4. **Service de test Render** : feu vert pour le créer (gratuit,
+4. **Service de test Render** : validation pour le créer (gratuit,
    partage les 750 h) et pour copier les variables du service Node.
 5. **Traduction** : brancher un provider gratuit (`TRANSLATION_URL`)
    ou laisser le 501 honnête, comme aujourd'hui côté Node.
