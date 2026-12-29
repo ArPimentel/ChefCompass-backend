@@ -1,93 +1,35 @@
 # Chefs' Compass — Backend Spring Boot
 
-Site en ligne : https://chef-compass.fr/ — API REST de Chefs' Compass en Java 17 / Spring Boot 3.1.1 :
-mêmes chemins et mêmes réponses JSON que le backend Node, tables
-`cc_*` JSONB lues telles quelles, sessions opaques révocables,
-mots de passe BCrypt (scrypt Node accepté puis re-hashé).
+Je reprends ici l'API de [Chefs' Compass](https://chef-compass.fr/) en
+Java 17 et Spring Boot 3.1.1. Je garde les mêmes chemins et les mêmes
+réponses JSON que mon backend Node, pour que le site fonctionne pareil
+avec l'un ou l'autre.
 
-> État au 25 décembre 2026 — **Spring Boot de test en ligne sur Render, bascule pas encore faite**.
-> Le site en ligne tourne encore sur le backend Node.js.
-> Ce projet Spring Boot est la base complète reprise pour la migration,
-> il tourne en **service de test gratuit sur Render** (health OK, 50 recettes) et ne remplace pas encore la production.
-> Plan complet : `plan-migration-spring-boot-chefs-compass.md`.
-> Checklist bascule, mesures et décisions restantes : `BASCULE.md`.
->
-> Lot 7 fait (préparation seulement) : anciens endpoints JPA/JWT/SMTP
-> supprimés (82 → 37 fichiers Java, jar 50 → 25 Mo), traduction de
-> recette portée (`POST /recipes/{id}/translate|/translate/report`),
-> CORS `PATCH` + `X-Admin-Token` corrigé, comparaison locale
-> Node/Spring identique sur lecture publique, `/auth/config` et
-> erreurs 401, démarrage local sans base 12,5–13,6 s et 221–224 Mo
-> RSS en heap 320 Mo (machine bridée, pas Render). Service Render de test créé le 24 décembre 2026, aucune bascule, Node reste en production.
->
-> Lot 1 fait : `GET /health`, `/site-content`, `/recipes`,
-> `/community/profiles` et référentiels (`/categories`, `/countries`,
-> `/diets`, `/allergens`) lisent les tables `cc_*` JSONB de Neon,
-> sans migration de données. Base absente = recettes de référence
-> en mémoire, comme Node.
->
-> Lot 6 fait : design e-mails complet Chefs' Compass FR/EN/ES porté de
-> Node (`EmailDesign` : modèle premium tableaux + styles inline, texte +
-> HTML, échappement systématique) pour vérification, bienvenue, reset,
-> mot de passe modifié, suppression de compte, annonce et modèles
-> éditables Admin (ban, profil, photo, e-mail type, suppression par
-> l'administration avec motif) ; e-mail admin français simple dans le
-> même design (suppression niveau 2 avec motif et lien 1 h, nouveau
-> membre, photos à vérifier, signalements) ; sanctions commentaire
-> (avertissement, silence 24 h, suspension 7 jours) par modèles par
-> défaut rendus en design ; retour après fin de suspension :
-> réactivation automatique + notification `profile-unbanned` + e-mail
-> `unbanned` une seule fois ; alerte nouvel appareil à la connexion
-> (empreinte stable hashée, une seule fois par appareil, jamais à
-> l'amorçage, détails appareil/navigateur/lieu approximatif/date,
-> jamais d'IP, échec d'envoi jamais bloquant). Envoi Resend HTTPS
-> texte + HTML. Aucun envoi réel en test.
->
-> Lot 5 fait : Admin complet compatible Angular/Node (membres, création,
-> profil test réservé aux e-mails de test, rôles, ban/déban avec motif et
-> durée, pause/reprise, photo et profil en suppression niveau 2, édition
-> commentaire/étoiles), message admin direct, annonce aux profils complets,
-> e-mail type vide aux membres approuvés, recettes en lot avec
-> aperçu/annuler côté front/appliquer transactionnel + export/import JSON,
-> contenu du site et modèles e-mails éditables avec envoi test, file de
-> modération profils/contenu/images (modérateur limité à la file),
-> historique permanent des suppressions et confirmation niveau 2
-> (lien 1 h usage unique, mot de passe admin + `SUPPRIMER`, motif et
-> e-mail à la personne). Rôles vérifiés côté serveur ; `ADMIN_TOKEN`
-> optionnel comme Node, session admin réelle exigée pour les envois et
-> les contenus. >
-> Lot 4 fait : amis et demandes de connexion, conversations et
-> messages complets (réponse citée, réactions, épingler, masquer,
-> transférer, traduire si provider configuré sinon 501 honnête,
-> signaler, partage de recette unitaire/en lot avec presets FR/EN/ES,
-> préférences épingler/sourdine/supprimer pour soi, lu/non-lu),
-> fil direct admin invisible non répondable par défaut + mode
-> répondable, notification admin seule sans fil, notifications
-> (catégories, sourdine, son/volume/vibration, lu/tout lu),
-> présence heartbeat/offline et appareils connectés regroupés
-> (détection Xiaomi sur preuve, lieu approximatif en-têtes ou
-> service gratuit, révocation par groupe et des autres appareils).
-> Mêmes chemins et réponses JSON que Node, tables `cc_*` JSONB.
->
-> Lot 3 fait : profil (bio ≥ 30 + spécialité, photo en modération),
-> pause/reprise avec déconnexion complète, présence heartbeat/offline,
-> blocages, recettes membre créer/modifier (validation serveur complète,
-> photo en modération, jamais publiée automatiquement sans provider IA),
-> favoris, commentaires/avis avec filtre langage grossier FR/EN/ES et
-> sanctions progressives, signalements, suppression de compte
-> (recettes supprimées ou anonymisées), demande de suppression
-> niveau 2 par e-mail admin, changement de mot de passe depuis le profil.
-> Mêmes chemins et mêmes réponses JSON que Node, tables `cc_*` JSONB.
->
-> Lot 2 fait : inscription avec vérification e-mail obligatoire
-> (Resend, refus honnête sans clé), renvoi avec cooldown 60 s,
-> connexion (ancien scrypt Node vérifié puis re-hash BCrypt),
-> sessions opaques révocables 90 jours / 10 max compatibles Angular,
-> logout, liste/révocation des sessions, mot de passe oublié/reset,
-> Google et reCAPTCHA si configurés, rate-limit 20/10 min,
-> rôles admin/modérateur vérifiés côté serveur sur `/admin/**`,
-> ban (avec fin automatique) et pause respectés. Mêmes chemins et
-> mêmes réponses JSON que Node. 
+Pour le moment, le site en ligne tourne encore sur Node. Cette version
+Spring Boot tourne en service de test gratuit sur Render, avec les
+50 recettes, et je la compare à Node avant de décider d'une bascule.
+Je ne basculerai pas tant que je n'aurai pas testé sur une copie de la
+base et vérifié les parcours complets : inscription, e-mail, validation,
+connexion, recette ajoutée et retrouvée.
+
+Ce que j'ai déjà repris de Node :
+
+- les comptes : inscription avec vérification e-mail, connexion, sessions
+  révocables, mot de passe oublié, Google et reCAPTCHA si je les configure ;
+- les profils, les recettes, les favoris, les commentaires et les avis,
+  avec la modération des photos ;
+- les discussions, les demandes de connexion, les notifications et
+  l'alerte quand un membre se connecte depuis un nouvel appareil ;
+- l'administration : membres, rôles, sanctions avec motif, annonces,
+  textes du site et modèles d'e-mails modifiables, file de modération ;
+- les e-mails en français, anglais et espagnol, envoyés avec Resend ;
+- la traduction des recettes et des messages, si je branche un service
+  de traduction.
+
+Je lis les mêmes tables PostgreSQL que Node, sans migration de données.
+Les mots de passe Node sont vérifiés puis re-hachés en BCrypt à la
+connexion. Le détail de ma checklist de bascule est dans `BASCULE.md`.
+
 ## Lancer en local
 
 Prérequis : JDK 17, Maven, PostgreSQL avec le schéma déjà créé.
@@ -188,16 +130,15 @@ Admin `GET|POST /admin/users`, `POST /admin/test-profile`,
 
 ## Limites connues
 
-- **Pas encore testé contre une copie Neon ni sur Render** :
-  comparaison Node/Spring faite en local sans base seulement.
-  Service Render Free de test et copie de base avant toute bascule,
-  voir `BASCULE.md`.
-- **Traduction** : recettes et messages codés, provider gratuit non
-  branché, 501 honnête sans `TRANSLATION_URL`, comme Node.
-- **Tests** : 45 tests sans base (lanceur réflexion, Surefire JUnit
-  absent du dépôt Maven hors ligne local). `ApiApplicationTests`
-  exige une base et les variables d'environnement. À relancer avec
-  `mvn test` quand le réseau Maven est disponible.
+- **Pas encore testé sur une copie de la base** : jusqu'ici, je compare
+  Node et Spring en local, sans base. Je ferai ce test avant toute
+  bascule, voir `BASCULE.md`.
+- **Traduction** : le code est prêt pour les recettes et les messages,
+  mais je n'ai pas encore branché de service de traduction. Sans
+  `TRANSLATION_URL`, l'API répond 501, comme Node.
+- **Tests** : 45 tests passent sans base. Le test complet
+  `ApiApplicationTests` exige une base et les variables d'environnement,
+  je le relance avec `mvn test` quand Maven peut joindre son dépôt.
 - **Retour arrière mots de passe** : un compte connecté sous Spring
   passe en BCrypt, illisible par Node en cas de retour arrière
   (réinitialisation nécessaire). Sessions compatibles des deux côtés.
