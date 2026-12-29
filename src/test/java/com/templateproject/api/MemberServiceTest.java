@@ -104,14 +104,14 @@ class MemberServiceTest {
     void profilIncompletPuisCompletEtPhotoEnAttente() {
         String token = createUser("profil@example.com", "pending", "", List.of());
         MemberSupport.Result incomplete = account.updateProfile("Bearer " + token,
-                Map.of("firstName", "Arturo", "bio", "Trop court"));
+                Map.of("firstName", "Camille", "bio", "Trop court"));
         assertEquals(400, incomplete.status());
         assertEquals("profile-incomplete", body(incomplete).get("error"));
         assertTrue(list(body(incomplete).get("fields")).contains("bio"));
         assertTrue(list(body(incomplete).get("fields")).contains("specialties"));
 
         MemberSupport.Result saved = account.updateProfile("Bearer " + token, Map.of(
-                "firstName", "Arturo", "lastName", "Pimentel",
+                "firstName", "Camille", "lastName", "Martin",
                 "bio", "Cuisinier passionné, je partage mes recettes maison.",
                 "specialties", List.of("Cuisine maison")));
         assertEquals(200, saved.status());
